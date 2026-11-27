@@ -15,13 +15,14 @@ const readSettings = (userId: string): ReminderSettings => {
 export function StudyReminderRuntime({ userId }: { userId: string }) {
   useEffect(() => {
     if (!('Notification' in window)) return;
-    const pending = localStorage.getItem('edvora-reminders-pending') === 'true';
-    if (pending) {
+    const applyPending = () => {
+      if (localStorage.getItem('edvora-reminders-pending') !== 'true' || Notification.permission !== 'granted') return;
       const settings = readSettings(userId);
-      localStorage.setItem(keyFor(userId), JSON.stringify({ ...settings, enabled: Notification.permission === 'granted' }));
+      localStorage.setItem(keyFor(userId), JSON.stringify({ ...settings, enabled: true }));
       localStorage.removeItem('edvora-reminders-pending');
-    }
+    };
     const check = () => {
+      applyPending();
       const settings = readSettings(userId);
       if (!settings.enabled || Notification.permission !== 'granted') return;
       const now = new Date();
@@ -41,9 +42,13 @@ export function StudyReminderRuntime({ userId }: { userId: string }) {
       notification.onclick = () => { window.focus(); notification.close(); };
       localStorage.setItem(keyFor(userId), JSON.stringify({ ...settings, lastDate: date }));
     };
-    check();
+    window.addEventListener('edvora-reminders-enabled', applyPending);
     const interval = window.setInterval(check, 30_000);
-    return () => window.clearInterval(interval);
+    check();
+    return () => {
+      window.removeEventListener('edvora-reminders-enabled', applyPending);
+      window.clearInterval(interval);
+    };
   }, [userId]);
   return null;
 }
