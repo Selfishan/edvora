@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { PointerEvent } from 'react';
 import { Building2, ChevronDown, ChevronRight, Coins, LockKeyhole, MapPin, Minus, Plus, Sparkles, Trees, X, ZoomIn } from 'lucide-react';
 import './city-map.css';
 
@@ -20,10 +21,10 @@ export default function CityMap({catalog,owned,level,energy,onConstruct}:Props){
  const [zoom,setZoom]=useState(1);const [offset,setOffset]=useState({x:0,y:0});const [active,Dactive]=useState<DistrictName>('Residential');const [selected,setSelected]=useState<{district:DistrictName;plot:number}|null>(null);const [chosen,setChosen]=useState('');const svgRef=useRef<SVGSVGElement>(null);const drag=useRef<{x:number;y:number;ox:number;oy:number}|null>(null);const moved=useRef(false);
  const openDistrict=districts.find(d=>d.name===active)!;const locked=level<openDistrict.level-1;const available=useMemo(()=>catalog.filter(item=>item.district===active&&!owned.some(b=>b.building_code===item.code)&&level+1>=item.unlock_level),[catalog,active,owned,level]);const currentPlot=selected?.district===active?selected.plot:null;const item=available.find(c=>c.code===chosen)??available[0];const placed=owned.filter(b=>catalog.find(c=>c.code===b.building_code)?.district===active);
  useEffect(()=>{setChosen('')},[active]);
- const point=(event:React.PointerEvent<SVGSVGElement>)=>{const rect=svgRef.current!.getBoundingClientRect();return{x:(event.clientX-rect.left)*1000/rect.width,y:(event.clientY-rect.top)*680/rect.height}};
+ const point=(event:PointerEvent<SVGSVGElement>)=>{const rect=svgRef.current!.getBoundingClientRect();return{x:(event.clientX-rect.left)*1000/rect.width,y:(event.clientY-rect.top)*680/rect.height}};
  useEffect(()=>{const node=svgRef.current;if(!node)return;const wheel=(event:WheelEvent)=>{event.preventDefault();setZoom(value=>Math.max(.7,Math.min(1.8,value+(event.deltaY<0 ? .1 : -.1))))};node.addEventListener('wheel',wheel,{passive:false});return()=>node.removeEventListener('wheel',wheel)},[]);
- const down=(event:React.PointerEvent<SVGSVGElement>)=>{moved.current=false;if((event.target as SVGElement).closest('[data-map-action]'))return;event.currentTarget.setPointerCapture(event.pointerId);const p=point(event);drag.current={...p,ox:offset.x,oy:offset.y}};
- const move=(event:React.PointerEvent<SVGSVGElement>)=>{if(!drag.current)return;const p=point(event);if(Math.abs(p.x-drag.current.x)+Math.abs(p.y-drag.current.y)>4)moved.current=true;setOffset({x:drag.current.ox+p.x-drag.current.x,y:drag.current.oy+p.y-drag.current.y})};
+ const down=(event:PointerEvent<SVGSVGElement>)=>{moved.current=false;if((event.target as SVGElement).closest('[data-map-action]'))return;event.currentTarget.setPointerCapture(event.pointerId);const p=point(event);drag.current={...p,ox:offset.x,oy:offset.y}};
+ const move=(event:PointerEvent<SVGSVGElement>)=>{if(!drag.current)return;const p=point(event);if(Math.abs(p.x-drag.current.x)+Math.abs(p.y-drag.current.y)>4)moved.current=true;setOffset({x:drag.current.ox+p.x-drag.current.x,y:drag.current.oy+p.y-drag.current.y})};
  const end=()=>{drag.current=null};
  const selectPlot=(district:District,plot:number)=>{if(moved.current)return;Dactive(district.name);setChosen('');if(level<district.level-1){setSelected(null);return}setSelected({district:district.name,plot})};
  const makeBuilding=(district:District,plot:number)=>{const group=owned.filter(o=>catalog.find(c=>c.code===o.building_code)?.district===district.name);const placed=group[plot];const item=placed&&catalog.find(c=>c.code===placed.building_code);return placed&&item?{...item,stage:placed.stage,building_code:placed.building_code}:undefined};
