@@ -1,32 +1,13 @@
-/* A calmer, more spacious focus workspace with clear touch targets. */
-.focus-page{width:min(1240px,100%);padding:clamp(22px,4vw,48px) clamp(16px,3vw,38px)}
-.focus-welcome{min-height:240px;border-radius:24px;padding:36px}
-.focus-welcome h1{font-size:clamp(36px,4vw,48px);line-height:1.04}
-.focus-welcome p{font-size:14px;max-width:440px;line-height:1.6}
-.focus-eyebrow{font-size:10px;letter-spacing:1.6px}
-.focus-welcome-stats span{font-size:12px}
-.focus-grid{gap:20px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
-.timer-card,.focus-main-card{padding:clamp(20px,3vw,32px);border-radius:22px}
-.timer-card-top h2{font-size:21px;margin-top:8px}
-.mode-option{padding:13px;gap:12px;border-radius:14px}
-.mode-icon{width:40px;height:40px;border-radius:12px}
-.mode-option b{font-size:13px}.mode-option small{font-size:11px}
-.setup-heading>span,.objective-label,.focus-select>span:first-child{font-size:10px}
-.setup-heading small{font-size:11px}
-.focus-select-wrap{height:44px;padding:0 12px;border-radius:11px}
-.focus-select-wrap select,.objective-label input{font-size:13px}
-.objective-label input{height:44px;padding:0 12px;border-radius:11px}
-.focus-select{gap:8px}.setup-selects{gap:12px;margin-top:14px}
-.start-focus{height:48px;padding:0 18px;border-radius:12px;font-size:13px;gap:10px}
-.duration-adjust>span{font-size:10px}.focus-insights,.focus-lower-grid,.peak-time-card,.focus-activity-card{display:none!important}
-.focus-history-card{padding:22px;margin-top:20px;border-radius:20px}
-.analytics-title h3{font-size:19px}.history-main b{font-size:13px}.history-main small{font-size:11px}
-.history-mode,.history-duration,.focus-history-row time,.history-status{font-size:11px}
-.focus-history-row{min-height:68px;gap:14px}.history-subject-icon{width:38px;height:38px;border-radius:12px}
-.timer-active{padding-top:22px}.timer-dial{width:260px;height:260px}.dial-phase{font-size:10px}.timer-dial-inner>b{font-size:52px}.dial-mode{font-size:12px}
-.timer-context b{font-size:14px}.timer-context small{font-size:11px}.timer-controls button{height:44px;padding:0 16px;font-size:12px;border-radius:11px}.timer-encouragement{font-size:12px}
-.focus-ready{display:flex;align-items:center;flex-direction:column;text-align:center;padding:44px 12px 20px;gap:16px}.focus-ready p{max-width:360px;color:#79758c;font-size:14px;line-height:1.6}.focus-ready-icon{width:72px;height:72px;border-radius:24px;display:grid;place-items:center;background:#f0edff;color:#7961d6;box-shadow:0 10px 25px #7961d61b}.focus-ready .start-focus{height:52px}.focus-back-button{margin-top:14px;border:0;background:transparent;color:#7d778e;font-size:12px;text-decoration:underline;cursor:pointer}.duration-adjust input[type=range]{display:block;width:min(240px,45vw);accent-color:#7157dc}.duration-adjust b{display:block;color:#5b5670;font-size:14px;margin-top:6px}.history-time-range{display:grid;gap:3px;min-width:100px;text-align:right!important}.history-time-range b{font-size:11px;color:#625d73}.history-time-range small{font-size:10px;color:#9591a2}
-@media(max-width:650px){.focus-welcome{min-height:200px;padding:24px}.focus-welcome h1{font-size:34px}.focus-welcome p{font-size:12px}.mode-picker{grid-template-columns:1fr}.mode-option{padding:11px}.mode-option b{font-size:12px}.mode-option small{font-size:10px}.setup-selects{grid-template-columns:1fr}.timer-launch-row{align-items:stretch;flex-direction:column;gap:14px}.start-focus{justify-content:center;width:100%}.focus-history-row{flex-wrap:wrap;padding:10px 0}.history-main{min-width:calc(100% - 65px)}.history-mode{display:block;margin-left:49px}.history-status{margin-left:auto}.history-time-range{margin-left:auto}}
-@media(prefers-reduced-motion:no-preference){.focus-welcome,.timer-card,.focus-history-card{animation:focus-arrive .55s cubic-bezier(.2,.7,.25,1) both}.focus-welcome{animation-delay:.04s}.timer-card{animation-delay:.1s}.focus-history-card{animation-delay:.16s}.mode-option,.start-focus,.timer-controls button{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}.mode-option:hover,.start-focus:hover,.timer-controls button:hover{transform:translateY(-2px)}.start-focus:hover{box-shadow:0 10px 24px #7460d644}}
-@keyframes focus-arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.focus-welcome,.timer-card,.focus-history-card{animation:none}}
+/* Spacious, responsive timer-only focus workspace. */
+.focus-page{width:min(900px,100%);margin:0 auto;padding:clamp(22px,5vh,58px) clamp(12px,3vw,30px)}
+.focus-page>.focus-welcome,.focus-page>.focus-history-card{display:none!important}
+.focus-page>.focus-grid{display:block;margin:0}.focus-insights,.focus-lower-grid,.peak-time-card,.focus-activity-card{display:none!important}
+.timer-card,.focus-main-card{min-height:390px;display:flex;flex-direction:column;justify-content:center;padding:clamp(20px,4vw,38px);border-radius:24px;box-shadow:0 16px 46px #302d4510}
+.timer-card-top h2{font-size:22px;margin-top:9px}.focus-eyebrow{font-size:10px;letter-spacing:1.5px}
+.focus-ready{display:flex;align-items:center;flex-direction:column;text-align:center;padding:42px 12px 20px;gap:16px}.focus-ready p{max-width:380px;color:#79758c;font-size:14px;line-height:1.65}.focus-ready-icon{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;background:#f0edff;color:#7961d6;box-shadow:0 10px 25px #7961d61b}.focus-ready .start-focus{height:54px;padding:0 22px;border-radius:14px;font-size:14px}
+.focus-mode-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 0}.mode-option{padding:13px;gap:11px;border-radius:14px;transition:transform .2s,border-color .2s,box-shadow .2s}.mode-option:hover{transform:translateY(-2px);box-shadow:0 8px 20px #29214b12}.mode-icon{width:39px;height:39px;border-radius:12px}.mode-option b{font-size:12px}.mode-option small{font-size:10px}
+.focus-setup{margin-top:20px;padding-top:18px}.setup-heading>span,.objective-label,.focus-select>span:first-child{font-size:10px}.setup-heading small{font-size:10px}.setup-selects{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.focus-select{gap:8px}.focus-select-wrap{height:44px;padding:0 12px;border-radius:11px}.focus-select-wrap select,.objective-label input{font-size:13px}.objective-label input{height:44px;padding:0 12px;border-radius:11px}.timer-launch-row{gap:18px;margin-top:20px}.duration-adjust>span{font-size:10px}.duration-adjust input[type=range]{display:block;width:min(260px,45vw);accent-color:#7157dc}.duration-adjust b{display:block;margin-top:6px;color:#5b5670;font-size:14px}.start-focus{height:50px;padding:0 18px;border-radius:13px;font-size:13px;gap:9px;transition:transform .2s,box-shadow .2s}.start-focus:hover{transform:translateY(-2px);box-shadow:0 10px 24px #7460d644}.focus-back-button{margin-top:14px;border:0;background:transparent;color:#7d778e;font-size:12px;text-decoration:underline;cursor:pointer}
+.timer-active{padding-top:16px}.timer-dial{width:clamp(225px,34vw,290px);height:clamp(225px,34vw,290px)}.dial-phase{font-size:10px}.timer-dial-inner>b{font-size:clamp(44px,7vw,58px)}.dial-mode{font-size:12px}.timer-context{margin:18px 0}.timer-context b{font-size:14px}.timer-context small{font-size:11px}.timer-controls{gap:10px}.timer-controls button{height:46px;padding:0 17px;border-radius:12px;font-size:12px}.timer-encouragement{font-size:12px;margin-top:14px}.timer-state{font-size:9px;padding:8px 11px;border-radius:9px}
+@media(max-width:700px){.focus-page{padding-top:18px}.timer-card,.focus-main-card{min-height:340px;padding:20px 15px;border-radius:20px}.focus-mode-picker{grid-template-columns:1fr;gap:7px;margin-top:16px}.mode-option{padding:10px}.mode-option b{font-size:12px}.mode-option small{font-size:10px}.setup-selects{grid-template-columns:1fr}.timer-launch-row{align-items:stretch;flex-direction:column;gap:14px}.start-focus{justify-content:center;width:100%}.duration-adjust input[type=range]{width:100%}.focus-ready{padding-top:30px}.timer-active{padding-top:10px}}
+@media(prefers-reduced-motion:reduce){.timer-state.running i{animation:none}.mode-option,.start-focus,.focus-welcome,.timer-card,.focus-history-card{animation:none;transition:none}}
+@media(prefers-reduced-motion:no-preference){.timer-card{animation:timer-arrive .45s ease both}@keyframes timer-arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}}

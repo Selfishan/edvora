@@ -26,6 +26,7 @@ const App = () => (
           <Route path="/important-questions" element={<Index />} />
           <Route path="/focus" element={<Index />} />
           <Route path="/progress" element={<Index />} />
+          <Route path="/city" element={<Index />} />
           <Route path="/revision" element={<Index />} />
           <Route path="/bookmarks" element={<Index />} />
           <Route path="/planner" element={<Index />} />

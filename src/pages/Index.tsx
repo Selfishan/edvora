@@ -16,6 +16,7 @@ import FocusPage from '@/components/FocusPage';
 import ToolsPage from '@/components/ToolsPage';
 import AdminPage from '@/components/AdminPage';
 import ProgressPage from '@/components/ProgressPage';
+import CityPage from '@/components/CityPage';
 import ChapterDeadlines from '@/components/ChapterDeadlines';
 import { StudyReminderRuntime } from '@/components/StudyReminders';
 import { class11Subjects, class11FinalExamDate } from '@/data/class11';
@@ -23,7 +24,7 @@ import { class11Subjects, class11FinalExamDate } from '@/data/class11';
 type Subject = { id: string; name: string; description: string; theme: string; sort_order: number };
 type Chapter = { id: string; subject_id: string; chapter_number: number; title: string; description: string; ncert_unit: string; notes_status: 'available' | 'coming_soon' };
 type Progress = { chapter_id: string; status: string; bookmarked: boolean };
-type FocusSummary = { id: string; subject_id: string; chapter_id: string | null; started_at: string; duration_seconds: number; completed: boolean };
+type FocusSummary = { id: string; subject_id: string; chapter_id: string | null; activity_type: string; started_at: string; finished_at: string; duration_seconds: number; completed: boolean };
 type NoteViewer = { title: string; url: string; image: boolean; allowDownload: boolean; chapterId: string; pageCount: number | null };
 type Announcement = { id: string; title: string; body: string; created_at: string };
 
@@ -39,10 +40,10 @@ const subjectSeeds = [
 ];
 
 const iconFor = (name: string) => name === 'Mathematics' ? Sigma : name === 'Science' ? FlaskConical : name === 'Social Science' ? Globe2 : name === 'English' ? BookOpen : name.startsWith('Hindi') ? Languages : name === 'Artificial Intelligence' ? Sparkles : Atom;
-const navItems = [{ name: 'Home', icon: Home }, { name: 'Study', icon: Library }, { name: 'Focus', icon: Timer }, { name: 'Important Questions', icon: BookMarked }, { name: 'Progress', icon: TrendingUp }];
+const navItems = [{ name: 'Home', icon: Home }, { name: 'Study', icon: Library }, { name: 'Focus', icon: Timer }, { name: 'Important Questions', icon: BookMarked }, { name: 'Progress', icon: TrendingUp }, { name: 'My City', icon: Sparkles }];
 const sideTools = [{ name: 'Quick revision', icon: Zap }, { name: 'Bookmarks', icon: Bookmark }, { name: 'Planner', icon: Target }, { name: 'Notebook', icon: BookOpen }, { name: 'Profile', icon: Settings2 }, { name: 'Search', icon: Search }, { name: 'About', icon: CircleHelp }];
-const routeTabs: Record<string,string> = {'/dashboard':'Home','/study':'Study','/pyqs':'Important Questions','/important-questions':'Important Questions','/focus':'Focus','/progress':'Progress','/revision':'Revision','/bookmarks':'Bookmarks','/planner':'Planner','/notebook':'Notebook','/profile':'Profile','/search':'Search','/admin':'Admin','/about':'About','/':'Home'};
-const tabRoutes: Record<string,string> = {Home:'/dashboard',Study:'/study','Important Questions':'/important-questions',PYQs:'/important-questions',Focus:'/focus',Progress:'/progress','Quick revision':'/revision',Revision:'/revision',Bookmarks:'/bookmarks',Planner:'/planner',Notebook:'/notebook',Profile:'/profile',Search:'/search',About:'/about',Admin:'/admin'};
+const routeTabs: Record<string,string> = {'/dashboard':'Home','/study':'Study','/pyqs':'Important Questions','/important-questions':'Important Questions','/focus':'Focus','/progress':'Progress','/city':'My City','/revision':'Revision','/bookmarks':'Bookmarks','/planner':'Planner','/notebook':'Notebook','/profile':'Profile','/search':'Search','/admin':'Admin','/about':'About','/':'Home'};
+const tabRoutes: Record<string,string> = {Home:'/dashboard',Study:'/study','Important Questions':'/important-questions',PYQs:'/important-questions',Focus:'/focus',Progress:'/progress','My City':'/city','Quick revision':'/revision',Revision:'/revision',Bookmarks:'/bookmarks',Planner:'/planner',Notebook:'/notebook',Profile:'/profile',Search:'/search',About:'/about',Admin:'/admin'};
 const fmtMinutes = (minutes: number) => `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`;
 
 function Index() {
@@ -89,8 +90,10 @@ function Index() {
         const raw = localStorage.getItem(`edvora-focus:${session.user.id}`);
         if (!raw) { setFocusChip(''); return; }
         const timer = JSON.parse(raw);
-        const remaining = Math.max(0, timer.remainingMs - (timer.status === 'running' && timer.startedAt ? Date.now() - timer.startedAt : 0));
-        setFocusChip(`${timer.status === 'paused' ? 'Paused' : ''} ${String(Math.ceil(remaining / 60000)).padStart(2, '0')}:${String(Math.floor(remaining / 1000) % 60).padStart(2, '0')}`.trim());
+        const paused = timer.paused ?? timer.status === 'paused';
+        const savedRemaining = timer.remainingMs ?? timer.remaining ?? 0;
+        const remaining = Math.max(0, savedRemaining - (!paused && timer.startedAt ? Date.now() - timer.startedAt : 0));
+        setFocusChip(`${paused ? 'Paused' : ''} ${String(Math.ceil(remaining / 60000)).padStart(2, '0')}:${String(Math.floor(remaining / 1000) % 60).padStart(2, '0')}`.trim());
       } catch { setFocusChip(''); }
     };
     updateChip();
@@ -151,7 +154,7 @@ function Index() {
       setChapters(chapterList);
       const [{ data: progressRows }, { data: focusRows }] = await Promise.all([
         supabase.from('chapter_progress').select('chapter_id,status,bookmarked').eq('user_id', uid),
-        supabase.from('focus_sessions').select('id,subject_id,chapter_id,started_at,duration_seconds,completed').eq('user_id', uid).order('started_at', { ascending: false }).limit(500),
+        supabase.from('focus_sessions').select('id,subject_id,chapter_id,activity_type,started_at,finished_at,duration_seconds,completed').eq('user_id', uid).order('started_at', { ascending: false }).limit(500),
       ]);
       if (alive) { setProgress((progressRows ?? []) as Progress[]); setFocusSessions((focusRows ?? []) as FocusSummary[]); }
     };
@@ -238,6 +241,7 @@ function Index() {
         <footer className="footer"><span>© 2026 EDVORA</span><span>Made for curious minds <span className="footer-heart">✳</span></span><button onClick={()=>notify('Need a hand? Reach out to your administrator')}><CircleHelp size={14}/> Need a hand?</button></footer>
       </main>}
     </div>
+    {tab==='My City'&&<CityPage userId={session.user.id} onClose={()=>goTab('Home')}/>}
     <nav className="mobile-bottom">{navItems.map(item=><button key={item.name} className={tab===item.name?'selected':''} onClick={() => goTab(item.name)}><item.icon size={19}/><span>{item.name}</span></button>)}<button onClick={()=>setMobileMenu(!mobileMenu)}><MoreHorizontal size={19}/><span>More</span></button></nav>
     {studyChapter&&<div className="chapter-actions-overlay" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setStudyChapter(null)}}><section className="chapter-actions-dialog" role="dialog" aria-modal="true" aria-labelledby="chapter-actions-title"><header><span><small>{subjects.find(subject=>subject.id===studyChapter.subject_id)?.name} · CHAPTER {studyChapter.chapter_number}</small><b id="chapter-actions-title">{studyChapter.title}</b></span><button onClick={()=>setStudyChapter(null)} aria-label="Close chapter options"><X size={18}/></button></header><p>Choose how you’d like to study this chapter.</p><a href="https://ncert.nic.in/textbook.php" target="_blank" rel="noreferrer"><span className="chapter-option-icon">N</span><span><b>NCERT textbook</b><small>Open the official NCERT textbook portal</small></span><SquareArrowOutUpRight size={16}/></a><button className="chapter-resource-button" onClick={()=>{const chapter=studyChapter;setStudyChapter(null);void openNotes(chapter)}}><span className="chapter-option-icon handwritten-icon"><BookOpen size={17}/></span><span><b>Handwritten notes</b><small>Open the latest notes shared for this chapter</small></span><ChevronRight size={17}/></button></section></div>}{viewer&&<div className="notes-overlay" role="dialog" aria-modal="true" aria-label={viewer.title}><div className="notes-dialog"><header><span><b>{viewer.title}</b><small>{chapters.find(chapter=>chapter.id===viewer.chapterId)?.title}</small></span><button onClick={()=>setViewer(null)} aria-label="Close notes"><X size={18}/></button></header><div className="notes-document">{viewer.image?<img src={viewer.url} alt={viewer.title}/>:<iframe title={viewer.title} src={viewer.url}/>}</div><footer><span>{viewer.pageCount?viewer.pageCount+' pages':''}</span><button onClick={()=>{void ensureProgress(viewer.chapterId,{status:'completed'});setViewer(null)}}><Check size={13}/> Mark completed</button><button onClick={()=>{void ensureProgress(viewer.chapterId,{status:'needs_revision'});setViewer(null)}}>Flag for revision</button>{viewer.allowDownload&&<a href={viewer.url} download target="_blank" rel="noreferrer">Download</a>}</footer></div></div>}
     {showDeveloperWelcome&&<DeveloperWelcome username={displayName} onClose={()=>setShowDeveloperWelcome(false)}/>}
